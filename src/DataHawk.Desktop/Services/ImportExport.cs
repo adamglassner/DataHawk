@@ -10,6 +10,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DataHawk.Models;
+using Values = DataHawk.Models.Values;
 
 namespace DataHawk.Services;
 
