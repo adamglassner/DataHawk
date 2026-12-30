@@ -66,7 +66,12 @@ public sealed partial class DhDatabase : IDisposable
     public static DhDatabase Open(string path, string? password = null)
     {
         if (!File.Exists(path)) throw new FileNotFoundException($"{path} isn't there anymore.", path);
-        var c = Connect(path, password);
+        SqliteConnection c;
+        try { c = Connect(path, password); }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 26)
+        {
+            throw new WrongPasswordException(string.IsNullOrEmpty(password) ? "This database has a password." : "That password isn't right. Try again.");
+        }
         try
         {
             using var cmd = c.CreateCommand();
@@ -624,6 +629,13 @@ public sealed partial class DhDatabase : IDisposable
         if (DesignProblem(after, before.Name) is { } problem) throw new DbUserException(problem);
         after.Schema = before.Schema;
         string schema = before.Schema;
+        Macros.DropDataMacros(this);
+        try { return ApplyDesignCore(before, after, confirmLoss, schema); }
+        finally { Macros.InstallDataMacros(this); }
+    }
+
+    private bool ApplyDesignCore(TableDef before, TableDef after, Func<string, bool>? confirmLoss, string schema)
+    {
 
         // Rename first (SQLite updates other tables' foreign keys to follow).
         if (!string.Equals(before.Name, after.Name, StringComparison.Ordinal))

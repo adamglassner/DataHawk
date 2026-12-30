@@ -132,8 +132,10 @@ public static class SelfTest
             row["Title"] = "Self-test Book";
             row["Price"] = 12.5m;
             row["InStock"] = 4L;
+            row["SupplierID"] = Convert.ToInt64(shop.Scalar("SELECT min(SupplierID) FROM Suppliers"));
             data.Table.Rows.Add(row);
-            Expect(data.Save(row) == null, "insert failed: " + data.Save(row));
+            string? inserted = data.Save(row);
+            Expect(inserted == null, "insert failed: " + inserted);
             Expect(data.RowIdOf(row) > 0, "no rowid after insert");
             Expect(Convert.ToInt64(row["BookID"]) > 0, "AutoNumber not read back");
             row["InStock"] = -1L;
@@ -403,7 +405,7 @@ public static class SelfTest
             Expect(Tools.IsSplit(db) && db.Table("Books") is { Schema: "be" }, "split didn't link the back end");
             Expect(Queries.Run(db, "Low Stock Books").Data.Columns.Count > 0, "query broke after splitting");
             long n = Count(db, "Books");
-            db.Exec("INSERT INTO [Books] (Title, Price, InStock) VALUES ('Split test', 5, 1)");
+            db.Exec("INSERT INTO [Books] (Title, Price, InStock, SupplierID) SELECT 'Split test', 5, 1, min(SupplierID) FROM [Suppliers]");
             using (var be = DhDatabase.Open(Temp("tools_be.dhdb"))) Expect(Count(be, "Books") == n + 1, "insert didn't reach the back end");
         });
 
@@ -596,6 +598,7 @@ public static class SelfTest
 
         await Check("close the database", async () =>
         {
+            window.CloseAllTabs(ask: false);
             Expect(window.CloseDatabase(), "close refused");
             await Idle();
             Expect(window.Db == null, "still open");

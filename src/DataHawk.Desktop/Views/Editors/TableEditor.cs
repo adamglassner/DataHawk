@@ -866,12 +866,12 @@ public sealed class TableEditor : DocumentEditor
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
         var list = new StackPanel();
         list.Children.Add(DesignHeader());
-        list.Children.Add(_fieldRows);
+        list.Children.Add(Detach(_fieldRows));
         var add = Ui.LabeledButton("Add a field", Ic.Add, () => InsertField(_draft!.Fields.Count)).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(36, 8, 0, 16); });
         list.Children.Add(add);
         scroll.Content = list;
         grid.Children.Add(scroll.At(0, 0));
-        var propsBorder = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(18, 14, 18, 16), Child = _props, MaxHeight = 330 };
+        var propsBorder = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(18, 14, 18, 16), Child = Detach(_props), MaxHeight = 330 };
         propsBorder.SetResourceReference(Border.BackgroundProperty, "Brush.Bg");
         propsBorder.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         grid.Children.Add(propsBorder.At(0, 1));
@@ -1081,8 +1081,8 @@ public sealed class TableEditor : DocumentEditor
                 showCombo.SelectedItem = f.LookupDisplay.Length > 0 ? f.LookupDisplay : "(first text field)";
             }
             var tableCombo = Combo(tables, f.LookupTable, v => { f.LookupFrom = v + "." + (Db.Table(v)?.Key?.Name ?? ""); FillFields(); });
-            fieldsCombo.SelectionChanged += (_, _) => { if (fieldsCombo.SelectedItem is string s) { f.LookupFrom = f.LookupTable + "." + s; MarkDirty(); } };
-            showCombo.SelectionChanged += (_, _) => { if (showCombo.SelectedItem is string s) { f.LookupDisplay = s == "(first text field)" ? "" : s; MarkDirty(); } };
+            fieldsCombo.SelectionChanged += (_, _) => { if (fieldsCombo.SelectedItem is string s && f.LookupFrom != f.LookupTable + "." + s) { f.LookupFrom = f.LookupTable + "." + s; MarkDirty(); } };
+            showCombo.SelectionChanged += (_, _) => { if (showCombo.SelectedItem is string s && f.LookupDisplay != (s == "(first text field)" ? "" : s)) { f.LookupDisplay = s == "(first text field)" ? "" : s; MarkDirty(); } };
             FillFields();
             Row("Get values from", tableCombo, "The table the choices come from.");
             Row("Bound field", fieldsCombo, "The field whose value is stored (usually its primary key).");

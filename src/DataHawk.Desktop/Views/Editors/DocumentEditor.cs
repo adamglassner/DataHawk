@@ -116,6 +116,19 @@ public abstract class DocumentEditor : UserControl
         }
     }
 
+    /// <summary>Takes an element out of whatever it's in, so it can be put somewhere else.</summary>
+    protected static T Detach<T>(T el) where T : FrameworkElement
+    {
+        switch (el.Parent)
+        {
+            case Panel p: p.Children.Remove(el); break;
+            case ContentControl cc: cc.Content = null; break;
+            case Decorator d: d.Child = null; break;
+            case ItemsControl ic: ic.Items.Remove(el); break;
+        }
+        return el;
+    }
+
     // ===== Toolbar helpers =====
 
     protected static Button Tool(string glyph, string label, Action click, string? tip = null, bool showLabel = true)

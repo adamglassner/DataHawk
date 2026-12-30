@@ -277,7 +277,7 @@ public sealed class WorkspaceView : UserControl
         UpdateChrome();
         // Captions and dirty marks on the tabs.
         for (int i = 0; i < _tabs.Children.Count && i < _main.Tabs.Count; i++)
-            if (ReferenceEquals(_main.Tabs[i], _shown)) _tabs.Children[i] = TabButton(_shown!);
+            if (ReferenceEquals(_main.Tabs[i], _shown)) { _tabs.Children.RemoveAt(i); _tabs.Children.Insert(i, TabButton(_shown!)); }
         _main.UpdateTitle();
     });
 

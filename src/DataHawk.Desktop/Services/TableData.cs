@@ -357,6 +357,20 @@ public sealed partial class TableData
     public int Pending => Table.Rows.Cast<DataRow>().Count(r => r.RowState is DataRowState.Added or DataRowState.Modified);
 
     /// <summary>A database error as a sentence about this table.</summary>
+    /// <summary>The field named in a constraint message like "NOT NULL constraint failed: Books.Title".</summary>
+    private FieldDef? ColumnIn(string message)
+    {
+        int i = message.IndexOf("failed: ", StringComparison.Ordinal);
+        string rest = i >= 0 ? message[(i + 8)..].Trim().TrimEnd('\'', '.') : message;
+        foreach (var part in rest.Split(','))
+        {
+            string p = part.Trim();
+            string col = p.StartsWith(Def.Name + ".", StringComparison.OrdinalIgnoreCase) ? p[(Def.Name.Length + 1)..] : p.Contains('.') ? p[(p.LastIndexOf('.') + 1)..] : p;
+            if (Def.Field(col.Trim('\'', ' ')) is { } f) return f;
+        }
+        return null;
+    }
+
     public string Friendly(SqliteException ex, DataRow? row)
     {
         int code = ex.SqliteExtendedErrorCode;
@@ -381,10 +395,10 @@ public sealed partial class TableData
                     return "This key can't be changed because other tables have records that use it.";
                 return "This change doesn't match a related table.";
             case 1555 or 2067: // primary key, unique
-                var key = Def.Fields.FirstOrDefault(f => ex.Message.Contains("." + f.Name, StringComparison.OrdinalIgnoreCase));
+                var key = ColumnIn(ex.Message);
                 return key != null ? $"Another record already has this {key.DisplayName}. It has to be different for every record." : "Another record already has the same key. It has to be different for every record.";
             case 1299: // not null
-                var field = Def.Fields.FirstOrDefault(f => ex.Message.Contains("." + f.Name, StringComparison.OrdinalIgnoreCase));
+                var field = ColumnIn(ex.Message);
                 return $"{field?.DisplayName ?? "A required field"} needs a value.";
             case 275:
                 return "The record doesn't pass a check on the table.";

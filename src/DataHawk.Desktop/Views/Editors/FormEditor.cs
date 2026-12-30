@@ -666,7 +666,7 @@ public sealed class FormEditor : DocumentEditor
         var propsBorder = new Border { BorderThickness = new Thickness(1, 0, 0, 0), Padding = new Thickness(16, 14, 16, 14) };
         propsBorder.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         propsBorder.SetResourceReference(Border.BackgroundProperty, "Brush.Bg");
-        propsBorder.Child = new ScrollViewer { Content = _props, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        propsBorder.Child = new ScrollViewer { Content = Detach(_props), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         root.Children.Add(propsBorder.At(2));
         _host.Content = root;
         DrawDesign();

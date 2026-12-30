@@ -155,17 +155,23 @@ public static partial class Macros
     }
 
     /// <summary>Rewrites the triggers for every data macro (after macros or tables change).</summary>
+    /// <summary>Removes every data macro's trigger (before tables are rebuilt or renamed; SQLite checks triggers then).</summary>
+    public static void DropDataMacros(DhDatabase db)
+    {
+        foreach (var schema in new[] { "main" }.Concat(db.Tables.Select(t => t.Schema).Where(s => s != "main").Distinct()))
+        {
+            string m = schema == "main" ? "sqlite_master" : Sql.Q(schema) + ".sqlite_master";
+            foreach (var r in db.Rows($"SELECT name FROM {m} WHERE type='trigger' AND name LIKE 'dh\\_macro\\_%' ESCAPE '\\'"))
+                db.Exec($"DROP TRIGGER IF EXISTS {(schema == "main" ? "" : Sql.Q(schema) + ".")}{Sql.Q(Convert.ToString(r[0]) ?? "")}");
+        }
+    }
+
     public static void InstallDataMacros(DhDatabase db)
     {
         DataMacroProblems.Clear();
         try
         {
-            foreach (var schema in new[] { "main" }.Concat(db.Tables.Select(t => t.Schema).Where(s => s != "main").Distinct()))
-            {
-                string m = schema == "main" ? "sqlite_master" : Sql.Q(schema) + ".sqlite_master";
-                foreach (var r in db.Rows($"SELECT name FROM {m} WHERE type='trigger' AND name LIKE 'dh\\_macro\\_%' ESCAPE '\\'"))
-                    db.Exec($"DROP TRIGGER IF EXISTS {(schema == "main" ? "" : Sql.Q(schema) + ".")}{Sql.Q(Convert.ToString(r[0]) ?? "")}");
-            }
+            DropDataMacros(db);
             foreach (var o in db.ObjectsOf(ObjectKind.Macro))
             {
                 var def = Def(o);

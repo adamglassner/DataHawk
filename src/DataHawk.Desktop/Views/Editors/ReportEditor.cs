@@ -179,7 +179,7 @@ public sealed class ReportEditor : DocumentEditor
         var propsBorder = new Border { BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(18, 14, 18, 14) };
         propsBorder.SetResourceReference(Border.BackgroundProperty, "Brush.Bg");
         propsBorder.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
-        propsBorder.Child = new ScrollViewer { Content = _props, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        propsBorder.Child = new ScrollViewer { Content = Detach(_props), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         root.Children.Add(propsBorder.At(0));
         DetachPages();
         var scroll = new ScrollViewer { Content = _pagesPanel, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
