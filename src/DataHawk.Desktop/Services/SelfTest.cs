@@ -145,7 +145,6 @@ public static class SelfTest
             data.Table.Rows.Add(bad);
             Expect(data.Save(bad) != null, "required Title wasn't enforced");
             bad.Delete();
-            bad.AcceptChanges();
             Expect(data.Delete([row]) == null, "delete failed");
             Expect(Count(shop, "Books") == before, "record count wrong after delete");
         });

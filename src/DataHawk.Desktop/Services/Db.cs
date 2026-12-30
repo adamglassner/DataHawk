@@ -52,7 +52,7 @@ public sealed partial class DhDatabase : IDisposable
 
     // ===== Opening and creating =====
 
-    public static SqliteConnection Connect(string path, string? password, SqliteOpenMode mode = SqliteOpenMode.ReadWrite)
+    public static SqliteConnection Connect(string path, string? password, SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate)
     {
         var b = new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = false };
         if (!string.IsNullOrEmpty(password)) b.Password = password;
@@ -1118,12 +1118,12 @@ public sealed partial class DhDatabase : IDisposable
     /// <summary>Adds, changes or removes the password (empty removes it). The file is rewritten.</summary>
     public void SetPassword(string? newPassword)
     {
-        string temp = FilePath + ".dhtmp";
+        string temp = Path.Combine(Path.GetTempPath(), $"DataHawk-{Guid.NewGuid():N}.dhdb");
         ExportTo(temp, newPassword);
         string path = FilePath;
         Connection.Dispose();
         File.Copy(temp, path, overwrite: true);
-        File.Delete(temp);
+        try { File.Delete(temp); } catch (IOException) { }
         Reconnect(newPassword ?? "");
     }
 
