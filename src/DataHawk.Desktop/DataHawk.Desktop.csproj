@@ -12,9 +12,9 @@
     <Product>DataHawk</Product>
     <Company>Bytehawk Studio</Company>
     <Authors>Bytehawk Studio</Authors>
-    <Description>DataHawk: build and browse databases with tables, queries, forms and reports.</Description>
+    <Description>DataHawk: databases with tables, queries, forms, reports, macros and modules.</Description>
     <!-- Releasing: change this and push to main. CI builds, tests and publishes GitHub Release v<Version>. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Copyright>© 2026 Bytehawk Studio</Copyright>
     <!-- Lets the project at least restore/compile on non-Windows machines; the app itself is Windows-only. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -26,6 +26,21 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>none</DebugType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- SQLite with SQLCipher (BSD) stores .dhdb files and encrypts them when they have a password. -->
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.11" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.10" />
+    <!-- Excel import/export and mail merge (MIT). -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.1.1" />
+    <!-- Report PDFs (MIT). -->
+    <PackageReference Include="PDFsharp-WPF" Version="6.1.1" />
+    <!-- SQL and code editors with syntax highlighting (MIT). -->
+    <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
+    <!-- Importing Access databases (needs the Access Database Engine) and ODBC sources. -->
+    <PackageReference Include="System.Data.OleDb" Version="8.0.1" />
+    <PackageReference Include="System.Data.Odbc" Version="8.0.1" />
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\datahawk.ico" />

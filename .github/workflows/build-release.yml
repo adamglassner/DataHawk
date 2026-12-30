@@ -63,7 +63,7 @@ jobs:
             exit 1
           }
 
-      - name: Self-test (every page, sample table and relationship, both themes)
+      - name: Self-test (engine, every page and object, both themes)
         shell: pwsh
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'selftest.txt'
@@ -125,7 +125,7 @@ jobs:
           make_latest: true
           name: DataHawk ${{ steps.ver.outputs.version }}
           body: |
-            DataHawk ${{ steps.ver.outputs.version }} for Windows 10/11 (x64), the database app from Bytehawk Studio (a Microsoft Access replacement). This is an early preview: browse four sample databases in Datasheet and Design view with the Navigation Pane, sorting, searching and the relationships diagram; creating databases, editing records, queries, forms and reports are marked coming soon. See CHANGELOG.md for what changed.
+            DataHawk ${{ steps.ver.outputs.version }} for Windows 10/11 (x64), the database app from Bytehawk Studio (a Microsoft Access replacement): tables with Datasheet and Design views, relationships with referential integrity, queries (designer, SQL, totals, crosstab, parameters, action queries), forms with subforms, reports with grouping, charts and PDF, macros and data macros, HawkBasic (VBA-style) modules, import/export (Excel, CSV, JSON, XML, Access, ODBC), linked tables, encryption and database tools. Databases are .dhdb files. See CHANGELOG.md for what changed.
 
             - **DataHawk-${{ steps.ver.outputs.version }}-Setup.exe**: installer (Start Menu + optional desktop shortcut, uninstaller). Installs for just you by default, no administrator needed.
             - **DataHawk-${{ steps.ver.outputs.version }}-win-x64.zip**: portable. Unzip and run `DataHawk.exe`. No install or .NET needed.

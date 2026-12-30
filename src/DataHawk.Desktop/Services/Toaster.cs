@@ -1,18 +1,14 @@
-using System.Windows;
-
 namespace DataHawk.Services;
 
-/// <summary>Shows the little "coming soon" message for every not-yet-built feature.</summary>
+/// <summary>Shows a short message at the bottom of the window.</summary>
 public static class Toaster
 {
-    public static void Show(string message) => MainWindow.Instance?.ShowToast(message);
+    public static List<string> Shown { get; } = [];
 
-    /// <summary>Uses the sender's Tag (if a string) as the feature name.</summary>
-    public static void Soon(object? sender)
+    public static void Show(string message)
     {
-        string what = (sender as FrameworkElement)?.Tag as string ?? "This feature";
-        Show($"{what} is coming soon.");
+        Shown.Add(message);
+        if (Shown.Count > 50) Shown.RemoveAt(0);
+        MainWindow.Instance?.ShowToast(message);
     }
-
-    public static void Soon(string what) => Show($"{what} is coming soon.");
 }

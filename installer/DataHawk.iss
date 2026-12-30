@@ -54,12 +54,23 @@ Compression=lzma2/max
 SolidCompression=yes
 ; Ask to close DataHawk if it's running (Windows Restart Manager)
 CloseApplications=yes
+; Double-clicking a .dhdb file opens it in DataHawk
+ChangesAssociations=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "association"; Description: "Open DataHawk databases (.dhdb) with DataHawk"; GroupDescription: "File types:"
+
+[Registry]
+Root: HKA; Subkey: "Software\Classes\.dhdb"; ValueType: string; ValueName: ""; ValueData: "DataHawk.Database"; Flags: uninsdeletevalue; Tasks: association
+Root: HKA; Subkey: "Software\Classes\.dhdb\OpenWithProgids"; ValueType: string; ValueName: "DataHawk.Database"; ValueData: ""; Flags: uninsdeletevalue; Tasks: association
+Root: HKA; Subkey: "Software\Classes\DataHawk.Database"; ValueType: string; ValueName: ""; ValueData: "DataHawk database"; Flags: uninsdeletekey; Tasks: association
+Root: HKA; Subkey: "Software\Classes\DataHawk.Database\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"; Tasks: association
+Root: HKA; Subkey: "Software\Classes\DataHawk.Database\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Tasks: association
+Root: HKA; Subkey: "Software\Classes\Applications\{#MyAppExeName}\SupportedTypes"; ValueType: string; ValueName: ".dhdb"; ValueData: ""; Flags: uninsdeletekey
 
 [Files]
 Source: "{#PublishDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion

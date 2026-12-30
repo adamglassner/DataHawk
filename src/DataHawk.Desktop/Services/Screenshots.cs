@@ -8,7 +8,7 @@ using DataHawk.Views;
 namespace DataHawk.Services;
 
 /// <summary>
-/// <c>DataHawk.exe --screenshots &lt;folder&gt;</c>: captures every page in light and dark mode as PNGs, then exits.
+/// <c>DataHawk.exe --screenshots &lt;folder&gt;</c>: builds the sample bookshop and captures every page and kind of object in light and dark mode as PNGs, then exits.
 /// Used by CI to publish screenshots.
 /// </summary>
 public static class Screenshots
@@ -27,48 +27,47 @@ public static class Screenshots
         window.Width = Width; window.Height = Height;
         await SelfTest.Idle();
 
+        string folder = Path.Combine(Path.GetTempPath(), "DataHawkShots-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(folder);
+        Views.HawkDialog.AutoAnswer = _ => null;
+        string path = Path.Combine(folder, "Maple Street Books.dhdb");
+        Templates.Create(Templates.Find("Orders")!, path).Dispose();
+
         int n = 1;
         foreach (var mode in new[] { AppTheme.Light, AppTheme.Dark })
         {
             App.ApplyTheme(mode);
             string m = mode.ToLowerInvariant();
-            foreach (var module in ModuleCatalog.All)
+            if (window.Db == null) { window.GoTo("home", force: true); await Capture(window, $"{n++:00}-welcome-{m}"); }
+            if (window.Db == null) window.OpenDatabase(path);
+            foreach (var module in ModuleCatalog.Sidebar.Append(ModuleCatalog.Settings))
             {
+                window.CloseAllTabs(ask: false);
                 window.GoTo(module.Key, force: true);
                 await Capture(window, $"{n++:00}-{module.Key}-{m}");
             }
-
-            var books = SampleDatabases.Bookshop;
-            window.OpenTable(books.Table("Orders")!);
-            if (window.CurrentPage is WorkspaceView w)
+            async Task Shot(string name, Action open)
             {
-                w.OpenTable(books.Table("Books")!);
-                w.SortBy(5, false);
-                w.SelectRecord(3);
-                w.SetInfoPanel(true);
+                try { window.CloseAllTabs(ask: false); open(); } catch (Exception ex) { _failures++; File.WriteAllText(Path.Combine(OutputFolder!, name + ".error.txt"), ex.ToString()); return; }
+                await Capture(window, $"{n++:00}-{name}-{m}");
             }
-            await Capture(window, $"{n++:00}-tables-books-sorted-details-{m}");
-
-            if (window.CurrentPage is WorkspaceView w2)
-            {
-                w2.OpenTable(books.Table("Customers")!);
-                w2.SetInfoPanel(false);
-                w2.SetView(TableView.Design);
-                w2.SelectField(3);
-            }
-            await Capture(window, $"{n++:00}-tables-customers-design-{m}");
-
-            window.OpenTable(SampleDatabases.Fleet.Table("Service Records")!);
-            if (window.CurrentPage is WorkspaceView w3) w3.SetSearch("inspection");
-            await Capture(window, $"{n++:00}-tables-fleet-search-{m}");
-
-            window.OpenRelationships(books);
-            if (window.CurrentPage is RelationshipsView r) r.Select(books.Relationships[1]);
-            await Capture(window, $"{n++:00}-relationships-bookshop-{m}");
-
-            window.OpenRelationships(SampleDatabases.Volunteers);
-            await Capture(window, $"{n++:00}-relationships-volunteers-{m}");
+            await Shot("table-books-datasheet", () => { window.OpenObject(ObjectKind.Table, "Books"); if (window.ActiveTab is Views.Editors.TableEditor t) { t.SortBy("Price", System.ComponentModel.ListSortDirection.Descending); t.SetTotals(true); } });
+            await Shot("table-orders-design", () => { window.OpenObject(ObjectKind.Table, "Orders", "Design"); if (window.ActiveTab is Views.Editors.TableEditor t) t.Select(3); });
+            await Shot("query-top-customers-design", () => window.OpenObject(ObjectKind.Query, "Top Customers", "Design"));
+            await Shot("query-orders-by-month-sql", () => window.OpenObject(ObjectKind.Query, "Orders by Month", "SQL"));
+            await Shot("query-crosstab", () => window.OpenObject(ObjectKind.Query, "Copies Sold by Genre"));
+            await Shot("form-customer-details", () => window.OpenObject(ObjectKind.Form, "Customer Details"));
+            await Shot("form-customer-details-layout", () => window.OpenObject(ObjectKind.Form, "Customer Details", "Layout"));
+            await Shot("form-book-catalog-split", () => window.OpenObject(ObjectKind.Form, "Book Catalog"));
+            await Shot("report-monthly-sales", () => window.OpenObject(ObjectKind.Report, "Monthly Sales"));
+            await Shot("report-inventory-design", () => window.OpenObject(ObjectKind.Report, "Inventory List", "Design"));
+            await Shot("macro-update-stock", () => window.OpenObject(ObjectKind.Macro, "Update Stock"));
+            await Shot("module-pricing-rules", () => window.OpenObject(ObjectKind.Module, "PricingRules"));
         }
+        window.CloseAllTabs(ask: false);
+        window.CloseDatabase();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(folder, true); } catch { }
         return _failures;
     }
 

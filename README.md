@@ -4,41 +4,24 @@
 
 A free desktop database app for Windows from **Bytehawk Studio**, part of the Hawk suite. It does the job of Microsoft Access: tables, queries, forms, reports, relationships and macros in one file. It uses Bytehawk's Hawkline look (the same left sidebar as Guardrail EHS, WillowWallet, NoteHawk, PlanHawk and PaperHawk).
 
-> **Preview (0.1.0):** this is the shell. Four sample databases open in the Tables workspace and the Relationships diagram. Creating and opening your own databases, editing records, queries, forms, reports and macros are marked **coming soon**.
+Databases are single **`.dhdb`** files (SQLite inside, encrypted with SQLCipher when they have a password), so they're yours to copy, back up and open with other tools.
 
-## What works in the preview
+## What it does
 
-- **Tables:** laid out like Access. The Navigation Pane on the left lists every table, query, form, report, macro and module (grouped by type, with search and collapsible groups; hide it with F11). Open tables as tabs. Datasheet view shows the records with key and type-aware columns (check boxes, currency, dates, links, attachments), a record selector and the new-record row.
-- **Record navigator:** first, previous, next and last record (also Up/Down, Page Up/Page Down, Ctrl+Home/Ctrl+End), "Record 3 of 16", a Filtered/No Filter indicator and **Search this table**, which filters as you type.
-- **Sorting:** click a column heading to sort A to Z, again for Z to A, or use the toolbar's sort buttons. Remove sort puts the records back in their original order.
-- **Design view:** every field with its data type and description, and the field properties (size, format, default value, validation rule, required, indexed, lookup row source) for the selected field.
-- **Table details:** record and field counts, the primary key, the table's relationships, which queries, forms and reports use it, and every value of the current record.
-- **Relationships:** each table as a box with its fields, joined by one-to-many lines (1 to ∞). Drag tables around, click a line or a card to highlight it, double-click a title to open the table, and reset the layout.
-- **Databases:** every sample database with filters (opened this week, starred, shared), plus templates for new databases.
-- **Home:** recent databases with a preview of their data, recently changed tables, queries, forms and reports, and templates.
+- **Databases:** blank, or from templates (Contacts, Orders, Events, Asset tracking, Fleet maintenance, Tasks & issues, Students, Recipes) with sample records. Opens `.dhdb`, `.db` and `.sqlite` files and converts Access `.accdb`/`.mdb` databases.
+- **Workspace:** the Navigation Pane (every object, search, right-click to open, design, rename, copy, delete, export, describe, see dependencies) and tabs for everything open.
+- **Tables:** Datasheet view (edit in place, saved when you leave the record; lookups, value lists, check boxes, attachments; sort, filter by selection, search, find and replace, totals, freeze and hide fields) and Design view (data types and every field property: size, format, caption, default, validation rule and text, required, indexed, lookups).
+- **Relationships:** drag a field onto another table to relate them, with referential integrity, cascade update and cascade delete.
+- **Queries:** the designer (joins, criteria, sorting, totals, top values), SQL view, crosstab, parameter queries, make-table, append, update and delete queries, Access-style SQL and functions, and wizards (simple, find duplicates, find unmatched, crosstab).
+- **Forms:** one-record, multiple-item, datasheet and split forms with drop-downs, check boxes, buttons, subforms and conditional highlighting; Layout view; a Form Wizard.
+- **Reports:** tabular, columnar, summary and label reports with groups, totals, a chart and page numbers; Print Preview, print and PDF; a Report Wizard.
+- **Macros:** the macro builder, AutoExec, and data macros that run when records change.
+- **Modules:** HawkBasic, a VBA-style language with `DoCmd`, `CurrentDb` recordsets, `DLookup`/`DCount`/`DSum`, `MsgBox` and `Me!Field`; an editor with highlighting and the Immediate window.
+- **External Data:** import Excel, CSV, JSON, XML, DataHawk/SQLite, Access and ODBC; link tables; export to Excel, CSV, JSON, XML, HTML, PDF or another database; saved imports/exports; mail merge.
+- **Database Tools:** Compact & Repair, back up, encrypt, split database, Analyze Table, Analyze Performance, Database Documenter, Run SQL.
 - Light and dark mode.
 
-## Sample databases
-
-| Database | Tables | Relationships |
-|---|---|---|
-| Maple Street Books | Customers, Books, Suppliers, Orders, Order Details | 4 |
-| Riverside Volunteers | Volunteers, Events, Shifts | 2 |
-| Home Inventory | Rooms, Items, Warranties | 2 |
-| Fleet Maintenance | Vehicles, Drivers, Service Records | 2 |
-
-The people, companies and numbers are made up.
-
-## Planned
-
-- Create, open and save databases, including Microsoft Access `.accdb` and `.mdb` files
-- Add, edit and delete records; design tables; set primary keys and indexes
-- Create and edit relationships with referential integrity
-- Queries: visual designer, SQL view, totals, joins, parameters, crosstab and action queries
-- Forms and reports with layout and design views, subforms, grouping, charts and print preview
-- Macros and VBA-compatible modules
-- Import and export: Excel and GridHawk, CSV, XML, JSON, ODBC databases (SQL Server, MySQL, PostgreSQL, SQLite)
-- Compact & repair, documenter, split database, encryption
+Importing Access files needs the free Microsoft Access Database Engine; ODBC needs the database's ODBC driver.
 
 ## Run it
 
@@ -51,14 +34,17 @@ The people, companies and numbers are made up.
 | Path | What |
 |---|---|
 | `src/DataHawk.Desktop` | WPF (.NET 8) app |
-| `src/DataHawk.Desktop/Models/Database.cs` | databases, tables, fields, relationships and how values are shown |
-| `src/DataHawk.Desktop/Models/SampleDatabases.cs` | the four sample databases |
-| `src/DataHawk.Desktop/Models/ModuleCatalog.cs` | every sidebar section and its planned features |
-| `src/DataHawk.Desktop/Views/WorkspaceView.cs` | the Tables workspace (Navigation Pane, tabs, Datasheet and Design view) |
-| `src/DataHawk.Desktop/Views/RelationshipsView.cs` | the Relationships diagram |
-| `tools/make_icon.py` | draws the app icon |
+| `Models/Schema.cs`, `Models/Definitions.cs` | fields, tables, relationships, and saved queries, forms, reports and macros |
+| `Models/Templates.cs` | the template databases |
+| `Services/Db.cs`, `Services/TableData.cs` | `.dhdb` files, table design changes, records and validation |
+| `Services/Queries.cs`, `Services/AccessSql.cs`, `Services/SqlFunctions.cs` | queries and Access SQL |
+| `Services/Basic*.cs` | the HawkBasic language |
+| `Services/Macros.cs`, `Services/Reports.cs`, `Services/ImportExport.cs`, `Services/Tools.cs` | macros, reports and PDF, import/export, database tools |
+| `Views/Editors` | the table, query, form, report, macro and module editors |
+| `Views/*View.cs` | pages: Home, Workspace, Relationships, External Data, Database Tools, Settings… |
+| `Services/SelfTest.cs` | the CI self-test (`DataHawk.exe --self-test out.txt`) |
 | `tools/make_icon_font.py` | builds the icon font from Fluent UI System Icons (MIT) |
-| `installer/DataHawk.iss` | Inno Setup installer |
+| `installer/DataHawk.iss` | Inno Setup installer (with the `.dhdb` file type) |
 
 Releasing: bump `<Version>` in the .csproj and push to `main`; CI builds, self-tests, test-installs and publishes the GitHub Release.
 

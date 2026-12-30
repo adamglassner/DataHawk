@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace DataHawk.Models;
 
-/// <summary>Describes one section of the app. Drives the sidebar and the "coming soon" pages.</summary>
+/// <summary>One section of the sidebar.</summary>
 public sealed class ModuleInfo : INotifyPropertyChanged
 {
     public required string Key { get; init; }
@@ -10,13 +10,10 @@ public sealed class ModuleInfo : INotifyPropertyChanged
     /// <summary>Icon glyph from <see cref="Ic"/>.</summary>
     public required string Glyph { get; init; }
     public string Tagline { get; init; } = "";
-    public string Description { get; init; } = "";
-    public string PrimaryAction { get; init; } = "Add";
-    public string[] Features { get; init; } = [];
-    public string[] Kpis { get; init; } = [];
-    public string[] Columns { get; init; } = [];
-    /// <summary>False for sections that have their own (preview) page (see MainWindow.Show).</summary>
-    public bool IsComingSoon { get; init; } = true;
+    /// <summary>Pages that only make sense with a database open.</summary>
+    public bool NeedsDatabase { get; init; } = true;
+    /// <summary>For object pages (Queries, Forms…), the kind they list.</summary>
+    public ObjectKind? Kind { get; init; }
 
     private bool _isSelected;
     public bool IsSelected
