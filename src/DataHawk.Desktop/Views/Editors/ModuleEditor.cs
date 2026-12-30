@@ -27,6 +27,8 @@ public sealed class ModuleEditor : DocumentEditor
 
     public override string[] Views => ["Code"];
 
+    public override void SetView(string view) { }
+
     public ModuleEditor(DhDatabase db, string? name, string? start = null) : base(db, ObjectKind.Module, name ?? "")
     {
         string code;
