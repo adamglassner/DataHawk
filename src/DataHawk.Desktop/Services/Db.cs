@@ -1106,8 +1106,11 @@ public sealed partial class DhDatabase : IDisposable
     /// <summary>Writes a copy of the database to another file, encrypted with <paramref name="password"/> (or not, when empty).</summary>
     public void ExportTo(string path, string? password)
     {
+        path = Path.GetFullPath(path);
         if (File.Exists(path)) File.Delete(path);
-        Exec($"ATTACH DATABASE @p AS __dh_export KEY @k", ("p", path), ("k", password ?? ""));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        try { Exec($"ATTACH DATABASE {Sql.Str(path)} AS __dh_export KEY {Sql.Str(password ?? "")}"); }
+        catch (SqliteException ex) { throw new DbUserException($"Couldn't create {Path.GetFileName(path)}{(string.IsNullOrEmpty(password) ? "" : " (encrypted)")}: {ex.Message}"); }
         try { Scalar("SELECT sqlcipher_export('__dh_export')"); }
         finally { Exec("DETACH DATABASE __dh_export"); }
     }

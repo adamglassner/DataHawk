@@ -371,8 +371,10 @@ public static class SelfTest
             string path;
             using (var db = Make("Contacts", "secret.dhdb"))
             {
-                db.SetPassword("hawk-1234");
                 path = db.FilePath;
+                db.ExportTo(Temp("secret-copy.dhdb"), "hawk-1234");
+                using (var copy = DhDatabase.Open(Temp("secret-copy.dhdb"), "hawk-1234")) Expect(copy.Tables.Count == db.Tables.Count, "encrypted copy incomplete");
+                db.SetPassword("hawk-1234");
             }
             bool refused = false;
             try { DhDatabase.Open(path).Dispose(); } catch (WrongPasswordException) { refused = true; }
